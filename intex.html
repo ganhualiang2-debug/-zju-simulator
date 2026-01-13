@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>浙大模拟器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #003F88; /* 浙大蓝 */
+      --secondary-color: #6b8cbc;
+      --accent-color: #ff9e43;
+      --success-color: #5cb85c;
+      --warning-color: #f0ad4e;
+      --danger-color: #d9534f;
+      --light-color: #f8f9fa;
+      --dark-color: #343a40;
+      --border-radius: 12px;
+      --shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+      --rare-color: #9c27b0; 
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    }
+    
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+      min-height: 100vh;
+      padding: 20px;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    /* 标题区域 */
+    .header {
+      background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+      padding: 24px 30px;
+      border-radius: var(--border-radius);
+      margin-bottom: 25px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      position: relative;
+    }
+    
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dev-credits {
+      font-size: 14px;
+      margin-top: 5px;
+      opacity: 0.9;
+      font-weight: normal;
+    }
+    
+    .time-display {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 12px 20px;
+      border-radius: 50px;
+      font-size: 18px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    /* 游戏主区域 */
+    .game-container {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 25px;
+      margin-bottom: 25px;
+    }
+    
+    @media (max-width: 992px) {
+      .game-container {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* 玩家状态区域 */
+    .player-status {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    
+    .section-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--primary-color);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+    
+    @media (max-width: 768px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .stat-item {
+      background: #f8fafc;
+      border-radius: 10px;
+      padding: 20px;
+      border-left: 5px solid var(--primary-color);
+      transition: var(--transition);
+    }
+    
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    
+    .stat-name { font-weight: 600; font-size: 16px; color: var(--dark-color); }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--primary-color); }
+    .stat-progress { height: 10px; background: #e9ecef; border-radius: 5px; overflow: hidden; margin-top: 8px; }
+    .stat-progress-bar { height: 100%; border-radius: 5px; transition: width 0.5s ease; }
+
+    /* 天赋与家境展示区 */
+    .innate-stats-container {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px dashed #e9ecef;
+    }
+
+    .innate-stat {
+        text-align: center;
+        padding: 8px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        font-size: 12px;
+        transition: all 0.3s ease;
+    }
+
+    .innate-stat-label { color: #6c757d; margin-bottom: 4px; }
+    .innate-stat-value { font-weight: bold; font-size: 14px; color: #333; }
+    .family-badge { 
+        background: var(--primary-color); color: white; padding: 2px 6px; border-radius: 4px; font-size: 11px;
+    }
+    .family-rich { background: var(--rare-color); } 
+    .family-poor { background: #6c757d; } 
+    
+    /* 行动区域 */
+    .actions-section {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 25px;
+      box-shadow: var(--shadow);
+    }
+
+    /* 阶段指示器 */
+    .phase-indicator {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      background: #f1f3f5;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    .phase-step {
+      flex: 1;
+      text-align: center;
+      padding: 8px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #adb5bd;
+      transition: var(--transition);
+    }
+
+    .phase-step.active { background: white; color: var(--primary-color); box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .phase-step.completed { color: var(--success-color); }
+    .phase-arrow { color: #adb5bd; margin: 0 10px; }
+    
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+    
+    .action-btn {
+      background: white;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      padding: 20px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      font-weight: 600;
+      color: var(--dark-color);
+      position: relative;
+    }
+    
+    .action-btn:hover { border-color: var(--primary-color); background: #f8fafc; transform: translateY(-3px); }
+    .action-btn.disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; border-color: #e9ecef; background: #f8f9fa; }
+    .action-tag { position: absolute; top: 10px; right: 10px; font-size: 10px; padding: 2px 6px; border-radius: 4px; color: white; background: var(--primary-color); }
+    .action-tag.minor { background: var(--secondary-color); }
+    .action-btn i { font-size: 28px; color: var(--primary-color); }
+    .action-cost { font-size: 12px; color: #6c757d; background: #f1f3f5; padding: 3px 10px; border-radius: 20px; margin-top: 5px; }
+    
+    .next-month-btn {
+      background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 18px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .next-month-btn.highlight { animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(74, 111, 165, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(74, 111, 165, 0); } 100% { box-shadow: 0 0 0 0 rgba(74, 111, 165, 0); } }
+    
+    /* 侧边栏区域 */
+    .sidebar { display: flex; flex-direction: column; gap: 25px; }
+    .skills-section, .log-section { background: white; border-radius: var(--border-radius); padding: 25px; box-shadow: var(--shadow); }
+    .skills-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+    .skill-item { background: #f8fafc; border-radius: 8px; padding: 15px; text-align: center; transition: var(--transition); border: 2px solid transparent; }
+    .skill-item.unlocked { border-color: var(--success-color); background: #f0fff4; }
+    .skill-icon { font-size: 24px; margin-bottom: 8px; color: var(--primary-color); }
+    .skill-name { font-weight: 600; font-size: 14px; margin-bottom: 5px; }
+    .skill-desc { font-size: 12px; color: #6c757d; }
+    
+    /* 日志区域 */
+    .log-container { height: 350px; overflow-y: auto; background: #f8f9fa; border-radius: 8px; padding: 15px; margin-top: 15px; }
+    .log-entry { padding: 12px 15px; margin-bottom: 10px; background: white; border-radius: 8px; border-left: 4px solid var(--primary-color); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03); animation: fadeIn 0.3s ease; }
+    .log-entry.positive { border-left-color: var(--success-color); background: #f8fff8; }
+    .log-entry.negative { border-left-color: var(--danger-color); background: #fff8f8; }
+    .log-entry.event { border-left-color: var(--warning-color); background: #fffcf5; }
+    .log-time { font-size: 12px; color: #6c757d; margin-bottom: 5px; display: flex; align-items: center; gap: 5px; }
+    .log-content { font-size: 14px; line-height: 1.5; }
+    
+    /* 弹窗通用样式 */
+    .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 20px; animation: fadeIn 0.3s ease; }
+    .modal-content { background: white; border-radius: var(--border-radius); padding: 40px; max-width: 800px; width: 100%; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); animation: zoomIn 0.5s ease; max-height: 90vh; overflow-y: auto; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* 专业选择卡片 */
+    .major-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 25px; }
+    .major-card { border: 2px solid #e9ecef; border-radius: 10px; padding: 20px; cursor: pointer; transition: var(--transition); display: flex; flex-direction: column; justify-content: space-between; }
+    .major-card:hover { border-color: var(--primary-color); background: #f0f7ff; transform: translateY(-5px); }
+    .major-icon { font-size: 30px; color: var(--primary-color); margin-bottom: 10px; }
+    .major-title { font-weight: bold; font-size: 18px; margin-bottom: 5px; }
+    .major-req { font-size: 14px; color: var(--danger-color); font-weight: bold; margin-bottom: 5px; }
+    .major-desc { font-size: 12px; color: #666; }
+
+    /* 开局随机属性展示卡片 */
+    .roll-result-container {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-top: 20px;
+        text-align: left;
+    }
+    .roll-card { background: #f8f9fa; padding: 15px; border-radius: 10px; border-left: 5px solid #ccc; }
+    .roll-card.rare { border-left-color: var(--rare-color); background: #fdf5ff; }
+    .roll-card.good { border-left-color: var(--success-color); background: #f0fff4; }
+    .roll-card.bad { border-left-color: var(--danger-color); background: #fff5f5; }
+    .roll-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .roll-value { font-size: 20px; font-weight: bold; color: #333; }
+    .roll-desc { font-size: 12px; color: #666; margin-top: 5px; }
+
+    /* 录取通知书样式 */
+    .admission-letter {
+        background: linear-gradient(135deg, #003F88 0%, #0056b3 100%);
+        color: white;
+        padding: 40px;
+        border-radius: 15px;
+        border: 4px solid #gold;
+        box-shadow: 0 0 30px rgba(0,63,136,0.5);
+    }
+    .zju-logo {
+        font-size: 60px;
+        margin-bottom: 20px;
+        color: white;
+    }
+    .admission-text {
+        font-family: "Kaiti", "STKaiti", serif;
+        font-size: 20px;
+        line-height: 1.8;
+        margin-bottom: 30px;
+    }
+    .admission-highlight {
+        font-size: 24px;
+        font-weight: bold;
+        color: #ffc107;
+        margin: 10px 0;
+    }
+
+    /* 通用消息弹窗 */
+    .modal-btn { background: var(--primary-color); color: white; border: none; padding: 10px 30px; border-radius: 8px; font-size: 16px; cursor: pointer; margin-top: 20px; }
+    .modal-btn:hover { background: #003066; }
+
+    /* 成就提示 */
+    .achievement-toast { position: fixed; top: 30px; right: 30px; background: linear-gradient(90deg, var(--warning-color) 0%, #ffc107 100%); color: white; padding: 20px; border-radius: 10px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); display: flex; align-items: center; gap: 15px; z-index: 1000; animation: slideInRight 0.5s ease, fadeOut 0.5s ease 2.5s forwards; max-width: 350px; }
+    .achievement-icon { font-size: 32px; }
+    @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    @keyframes fadeOut { to { opacity: 0; transform: translateY(-20px); } }
+
+    /* Tooltip */
+    .tooltip { position: relative; display: inline-block; }
+    .tooltip .tooltip-text { visibility: hidden; width: 200px; background-color: #333; color: #fff; text-align: center; border-radius: 6px; padding: 10px; position: absolute; z-index: 1; bottom: 125%; left: 50%; transform: translateX(-50%); opacity: 0; transition: opacity 0.3s; font-size: 13px; font-weight: normal; }
+    .tooltip:hover .tooltip-text { visibility: visible; opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-top">
+        <h1><i class="fas fa-graduation-cap"></i> 浙大模拟器</h1>
+        <div class="time-display"><i class="far fa-calendar-alt"></i><span id="time">第1年 · 9月</span></div>
+      </div>
+      <div class="dev-credits">开发者：思夜、婼小可怜的大魔王</div>
+    </div>
+    
+    <div class="game-container">
+      <div class="main-content">
+        <div class="player-status">
+          <h2 class="section-title">
+              <i class="fas fa-user-graduate"></i> 学生状态 
+              <span id="major-badge" style="font-size:14px; margin-left:10px; background:#e9ecef; padding:2px 8px; border-radius:10px; color:#333;"></span>
+          </h2>
+          <div class="stats-grid" id="stats"></div>
+          
+          <div class="innate-stats-container">
+              <div class="innate-stat tooltip">
+                  <div class="innate-stat-label">家境</div>
+                  <div class="innate-stat-value" id="disp-family"></div>
+                  <span class="tooltip-text">决定每月生活费</span>
+              </div>
+              <div class="innate-stat tooltip" id="stat-box-study">
+                  <div class="innate-stat-label">学习天赋</div>
+                  <div class="innate-stat-value" id="disp-innate-study"></div>
+                  <span class="tooltip-text">影响上课效率和GPA</span>
+              </div>
+              <div class="innate-stat tooltip" id="stat-box-social">
+                  <div class="innate-stat-label">社交天赋</div>
+                  <div class="innate-stat-value" id="disp-innate-social"></div>
+                  <span class="tooltip-text">影响社交活动效果</span>
+              </div>
+              <div class="innate-stat tooltip" id="stat-box-health">
+                  <div class="innate-stat-label">健康体质</div>
+                  <div class="innate-stat-value" id="disp-innate-health"></div>
+                  <span class="tooltip-text">影响生病概率和恢复速度</span>
+              </div>
+              <div class="innate-stat tooltip">
+                  <div class="innate-stat-label">颜值</div>
+                  <div class="innate-stat-value" id="disp-innate-looks"></div>
+                  <span class="tooltip-text">隐藏属性，影响特殊事件</span>
+              </div>
+          </div>
+        </div>
+        
+        <div class="actions-section">
+          <h2 class="section-title"><i class="fas fa-running"></i> <span id="action-month-type">本月行动</span></h2>
+          <div class="phase-indicator">
+            <div class="phase-step" id="phase-major"><i class="fas fa-star"></i> 主要行动</div>
+            <div class="phase-arrow"><i class="fas fa-chevron-right"></i></div>
+            <div class="phase-step" id="phase-minor"><i class="fas fa-adjust"></i> 次要行动</div>
+            <div class="phase-arrow"><i class="fas fa-chevron-right"></i></div>
+            <div class="phase-step" id="phase-done"><i class="fas fa-check-circle"></i> 本月结束</div>
+          </div>
+
+          <div class="actions-grid"></div>
+          <button class="next-month-btn" id="next-month"><i class="fas fa-forward"></i> 进入下个月</button>
+        </div>
+      </div>
+      
+      <div class="sidebar">
+        <div class="skills-section">
+          <h2 class="section-title"><i class="fas fa-award"></i> 已解锁技能</h2>
+          <div class="skills-container" id="skills"></div>
+        </div>
+        <div class="log-section">
+          <h2 class="section-title"><i class="fas fa-scroll"></i> 事件日志</h2>
+          <div class="log-container" id="log"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal-overlay" id="start-modal" style="display: flex;">
+    <div class="modal-content">
+      <h2 style="color:var(--primary-color); margin-bottom:15px;"><i class="fas fa-university"></i> 欢迎入学</h2>
+      <p style="font-size: 16px; color: #666; margin-bottom: 20px;">请选择你的专业大类，这将决定你的毕业目标。</p>
+      
+      <div class="major-grid">
+        <div class="major-card" onclick="selectMajor('engineering')">
+            <div class="major-icon"><i class="fas fa-tools"></i></div>
+            <div class="major-title">工科试验班</div>
+            <div class="major-req">学分: 170</div>
+            <div class="major-desc">课程繁重，技术过硬。<br>初始: 技能+20</div>
+        </div>
+        <div class="major-card" onclick="selectMajor('science')">
+            <div class="major-icon"><i class="fas fa-atom"></i></div>
+            <div class="major-title">理科试验班</div>
+            <div class="major-req">学分: 165</div>
+            <div class="major-desc">探索真理，绩点为王。<br>初始: GPA 3.0</div>
+        </div>
+        <div class="major-card" onclick="selectMajor('social')">
+            <div class="major-icon"><i class="fas fa-balance-scale"></i></div>
+            <div class="major-title">社科试验班</div>
+            <div class="major-req">学分: 160</div>
+            <div class="major-desc">经世济民，长袖善舞。<br>初始: 社交+20</div>
+        </div>
+        <div class="major-card" onclick="selectMajor('humanities')">
+            <div class="major-icon"><i class="fas fa-book-reader"></i></div>
+            <div class="major-title">人文试验班</div>
+            <div class="major-req">学分: 150</div>
+            <div class="major-desc">博古通今，相对轻松。<br>初始: 精力+10</div>
+        </div>
+        <div class="major-card" onclick="selectMajor('medical')">
+            <div class="major-icon"><i class="fas fa-user-md"></i></div>
+            <div class="major-title">医学试验班</div>
+            <div class="major-req">学分: 180</div>
+            <div class="major-desc">健康所系，性命相托。<br>难度: 极高</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="roll-modal" style="display: none;">
+    <div class="modal-content">
+      <h2 style="color:var(--primary-color);"><i class="fas fa-dice"></i> 入学档案生成</h2>
+      <p style="color:#666; margin-top:10px;">这是你与生俱来的天赋与家庭背景，它们将陪伴你的整个大学生涯。</p>
+      
+      <div class="roll-result-container">
+          <div class="roll-card" id="card-family">
+              <div class="roll-title"><i class="fas fa-home"></i> 家庭背景</div>
+              <div class="roll-value" id="roll-family-val">普通</div>
+              <div class="roll-desc" id="roll-family-desc">月生活费 1500</div>
+          </div>
+          <div class="roll-card" id="card-study">
+              <div class="roll-title"><i class="fas fa-brain"></i> 学习天赋</div>
+              <div class="roll-value" id="roll-study-val">C</div>
+              <div class="roll-desc">凡人资质</div>
+          </div>
+          <div class="roll-card" id="card-social">
+              <div class="roll-title"><i class="fas fa-users"></i> 社交天赋</div>
+              <div class="roll-value" id="roll-social-val">B</div>
+              <div class="roll-desc">相处融洽</div>
+          </div>
+          <div class="roll-card" id="card-looks">
+              <div class="roll-title"><i class="fas fa-magic"></i> 颜值水平</div>
+              <div class="roll-value" id="roll-looks-val">A</div>
+              <div class="roll-desc">人群焦点</div>
+          </div>
+          <div class="roll-card" id="card-health" style="grid-column: span 2;">
+              <div class="roll-title"><i class="fas fa-heartbeat"></i> 健康体质</div>
+              <div class="roll-value" id="roll-health-val">S</div>
+              <div class="roll-desc">强壮如牛，精力充沛</div>
+          </div>
+      </div>
+      
+      <button class="modal-btn" onclick="confirmRoll()">下一步</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="admission-modal" style="display: none;">
+    <div class="modal-content admission-letter">
+      <div class="zju-logo"><i class="fas fa-university"></i></div>
+      <div class="admission-highlight">录取通知书</div>
+      <div class="admission-text">
+          恭喜你被录取到<br><strong style="font-size: 26px;">浙江大学</strong><br><br>
+          你将同历史上许多著名的名字一样<br>
+          成为<span style="color: #ffc107; font-weight: bold;">灿若星辰的浙大人</span>
+      </div>
+      <button class="modal-btn" style="background: white; color: var(--primary-color); font-weight: bold;" onclick="startGame()">我来报到了！</button>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="message-modal" style="display: none;">
+    <div class="modal-content" style="max-width: 400px;">
+      <h3 id="msg-title" style="margin-bottom: 15px; color: var(--primary-color);">提示</h3>
+      <p id="msg-content" style="margin-bottom: 20px; color: #333; font-size: 16px;"></p>
+      <button class="modal-btn" onclick="closeMessageModal()">确定</button>
+    </div>
+  </div>
+
+  <div class="achievement-toast" id="achievement-toast" style="display: none;">
+    <div class="achievement-icon"><i class="fas fa-trophy"></i></div>
+    <div class="achievement-content">
+      <h4 id="achievement-title">成就标题</h4>
+      <p id="achievement-desc">成就描述</p>
+    </div>
+  </div>
+  
+  <div class="modal-overlay" id="ending-modal" style="display: none;">
+    <div class="modal-content">
+      <h2 style="color:var(--primary-color); margin-bottom:20px;"><i class="fas fa-graduation-cap"></i> 毕业典礼</h2>
+      <div id="ending-result" style="font-size: 24px; margin-bottom: 15px;">毕业结果</div>
+      <div class="ending-stats" id="ending-stats"></div>
+      <button class="modal-btn" onclick="location.reload()">重新开始游戏</button>
+    </div>
+  </div>
+
+  <script>
+    // 游戏状态
+    let player = {
+      year: 1,
+      month: 9, 
+      phase: 'major',
+      majorName: '',
+      targetCredits: 160,
+      
+      gpa: 2.5,
+      skill: 10,
+      social: 10,
+      money: 1000, 
+      energy: 100,
+      health: 100, // 整数
+      credits: 0,  // 整数
+      thesis: 0,
+      
+      innate: {
+          study: 50, 
+          social: 50, 
+          health: 50,
+          looks: 50   
+      },
+      
+      // 懈怠计数器
+      idle: {
+          study: 0,
+          social: 0
+      },
+      
+      family: {
+          type: 'ordinary',
+          allowance: 1500
+      },
+
+      unlockedSkills: [],
+      achievements: []
+    };
+
+    const majorData = {
+        'engineering': { name: '工科试验班', credits: 170, buff: { skill: 20 } },
+        'science': { name: '理科试验班', credits: 165, buff: { gpa: 0.5 } },
+        'social': { name: '社科试验班', credits: 160, buff: { social: 20 } },
+        'humanities': { name: '人文试验班', credits: 150, buff: { energyMax: 20 } },
+        'medical': { name: '医学试验班', credits: 180, buff: { money: 500 } }
+    };
+
+    const familyTypes = [
+        { id: 'poor', name: '贫困', allowance: 1000, weight: 15, class: 'bad', desc: '勉强生活' },
+        { id: 'ordinary', name: '普通', allowance: 1500, weight: 40, class: '', desc: '精打细算' },
+        { id: 'well-off', name: '小康', allowance: 2000, weight: 30, class: 'good', desc: '过得还行' },
+        { id: 'wealthy', name: '小富', allowance: 4000, weight: 10, class: 'good', desc: '生活富足' },
+        { id: 'rich', name: '豪门', allowance: 10000, weight: 5, class: 'rare', desc: '挥金如土' }
+    ];
+
+    const skills = [
+      { id: 'efficient-study', name: '高效学习', description: '学习消耗减少20%', icon: 'fas fa-brain', requirement: { skill: 20 } },
+      { id: 'networking', name: '人脉拓展', description: '社交效果+30%', icon: 'fas fa-handshake', requirement: { social: 30 } },
+      { id: 'financial-sense', name: '理财意识', description: '打工收入+25%', icon: 'fas fa-chart-line', requirement: { money: 2000 } },
+      { id: 'time-management', name: '时间管理', description: '精力上限+20', icon: 'fas fa-clock', requirement: { gpa: 3.0 } },
+      { id: 'coding', name: '编程能力', description: '技能获取+50%', icon: 'fas fa-code', requirement: { skill: 50 } }
+    ];
+
+    // 常规行动
+    const actions = [
+      { id: 'study', name: '修学分', icon: 'fas fa-book', cost: 15, desc: '认真上课，大幅增加学分', condition: () => true },
+      { id: 'gpa', name: '卷绩点', icon: 'fas fa-chart-bar', cost: 25, desc: '专注提升GPA，消耗大量健康', condition: () => true },
+      { id: 'thesis', name: '写论文', icon: 'fas fa-file-alt', cost: 20, desc: '推进毕业论文进度', condition: () => player.year === 4 }, 
+      { id: 'intern', name: '实习兼职', icon: 'fas fa-briefcase', cost: 25, desc: '参加工作，赚取收入并提升技能', condition: () => true },
+      { id: 'social', name: '社交', icon: 'fas fa-users', cost: 10, desc: '参加活动，提升社交天赋', condition: () => true },
+      { id: 'fitness', name: '健身', icon: 'fas fa-dumbbell', cost: -15, desc: '挥洒汗水，大幅提升健康，提升体质', condition: () => true },
+      { id: 'rest', name: '休息', icon: 'fas fa-bed', cost: -40, desc: '充分睡眠恢复大量精力', condition: () => true }
+    ];
+
+    // 假期行动
+    const holidayActions = [
+      { id: 'holiday_intern', name: '假期实习', icon: 'fas fa-laptop-code', cost: 30, desc: '投入实习，大幅提升技能', condition: () => true },
+      { id: 'holiday_preview', name: '预习', icon: 'fas fa-book-open', cost: 20, desc: '笨鸟先飞，提升GPA', condition: () => true },
+      { id: 'holiday_practice', name: '社会实践', icon: 'fas fa-hands-helping', cost: 20, desc: '参与实践，提升综合素质', condition: () => true },
+      { id: 'holiday_rest', name: '好好休息', icon: 'fas fa-couch', cost: -50, desc: '彻底放松，回复大量状态', condition: () => true },
+      { id: 'holiday_play', name: '同学去玩', icon: 'fas fa-plane-departure', cost: 10, desc: '增进感情，大幅提升社交', condition: () => true },
+      { id: 'holiday_tutor', name: '家教兼职', icon: 'fas fa-chalkboard-teacher', cost: 25, desc: '高薪家教，获得大量金钱', condition: () => true }
+    ];
+
+    const achievementList = [
+      { id: 'first-year', name: '新生入学', description: '完成第一年大学学习', condition: () => player.year > 1 },
+      { id: 'gpa-3.0', name: '学霸潜力', description: 'GPA达到3.0以上', condition: () => player.gpa >= 3.0 },
+      { id: 'money-1w', name: '万元户', description: '存款超过10000元', condition: () => player.money >= 10000 },
+      { id: 'social-50', name: '社交达人', description: '社交值达到50以上', condition: () => player.social >= 50 },
+      { id: 'skill-80', name: '技能大师', description: '技能值达到80以上', condition: () => player.skill >= 80 },
+      { id: 'gpa-4.2', name: '保研稳了', description: 'GPA达到4.2以上', condition: () => player.gpa >= 4.2 },
+      { id: 'graduate', name: '顺利毕业', description: '修满学分完成论文', condition: () => player.credits >= player.targetCredits && player.thesis >= 100 }
+    ];
+
+    const randomEvents = [
+      { message: "🎉 参加比赛获得二等奖！", type: "positive", effect: () => { player.skill += 8; player.money += 300; return "技能+8，奖金+300"; } },
+      { message: "📚 遇到好老师，效率提高", type: "positive", effect: () => { player.gpa += 0.1; return "GPA+0.1"; } },
+      { message: "😷 生病了，不得不休息", type: "negative", effect: () => { player.energy -= 20; player.health -= 15; return "精力-20，健康-15"; } },
+      { message: "💼 找到很棒的兼职！", type: "positive", effect: () => { player.money += 800; player.skill += 5; return "金钱+800，技能+5"; } },
+      { message: "🎮 沉迷游戏浪费时间", type: "negative", effect: () => { player.gpa -= 0.05; player.energy -= 15; return "GPA-0.05，精力-15"; } },
+      { message: "🧑‍🤝‍🧑 组织了成功的活动", type: "positive", effect: () => { player.social += 10; return "社交+10"; } },
+      { message: "📈 参加了线上课程", type: "positive", effect: () => { player.skill += 6; return "技能+6"; } },
+      { message: "💸 丢失了部分生活费", type: "negative", effect: () => { player.money -= 200; return "金钱-200"; } }
+    ];
+
+    function showMessageModal(title, content) {
+      document.getElementById('msg-title').textContent = title;
+      document.getElementById('msg-content').innerHTML = content;
+      document.getElementById('message-modal').style.display = 'flex';
+    }
+    function closeMessageModal() { document.getElementById('message-modal').style.display = 'none'; }
+
+    function selectMajor(type) {
+        const major = majorData[type];
+        if(!major) return;
+        player.majorName = major.name;
+        player.targetCredits = major.credits;
+        if(major.buff.skill) player.skill += major.buff.skill;
+        if(major.buff.gpa) player.gpa += major.buff.gpa;
+        if(major.buff.social) player.social += major.buff.social;
+        if(major.buff.money) player.money += major.buff.money;
+        if(major.buff.energyMax) player.energy += 20;
+        document.getElementById('start-modal').style.display = 'none';
+        rollAttributes();
+    }
+
+    function rollAttributes() {
+        let rand = Math.random() * 100;
+        let cumulative = 0;
+        let selectedFamily = familyTypes[1]; 
+        for (let f of familyTypes) {
+            cumulative += f.weight;
+            if (rand <= cumulative) { selectedFamily = f; break; }
+        }
+        player.family = { type: selectedFamily.id, name: selectedFamily.name, allowance: selectedFamily.allowance, desc: selectedFamily.desc };
+        const rollStat = () => Math.floor((Math.random() + Math.random() + Math.random()) / 3 * 70 + 30);
+        player.innate.study = rollStat(); player.innate.social = rollStat(); player.innate.health = rollStat(); player.innate.looks = rollStat();
+        renderRollCard('card-family', selectedFamily.name, `月生活费 ${selectedFamily.allowance}`, selectedFamily.class);
+        renderRollCard('card-study', getGrade(player.innate.study), getDesc('study', player.innate.study), getClass(player.innate.study));
+        renderRollCard('card-social', getGrade(player.innate.social), getDesc('social', player.innate.social), getClass(player.innate.social));
+        renderRollCard('card-health', getGrade(player.innate.health), getDesc('health', player.innate.health), getClass(player.innate.health));
+        renderRollCard('card-looks', getGrade(player.innate.looks), getDesc('looks', player.innate.looks), getClass(player.innate.looks));
+        document.getElementById('roll-modal').style.display = 'flex';
+    }
+
+    function renderRollCard(id, value, desc, cls) {
+        const el = document.getElementById(id);
+        el.className = `roll-card ${cls}`;
+        el.querySelector('.roll-value').textContent = value;
+        el.querySelector('.roll-desc').textContent = desc;
+    }
+
+    function getGrade(val) {
+        if(val >= 90) return 'S'; if(val >= 80) return 'A'; if(val >= 70) return 'B'; if(val >= 60) return 'C'; return 'D';
+    }
+    function getClass(val) { if(val >= 90) return 'rare'; if(val >= 80) return 'good'; if(val < 60) return 'bad'; return ''; }
+    function getDesc(type, val) {
+        const descs = {
+            study: { high: '过目不忘', mid: '勤能补拙', low: '学海无涯' },
+            social: { high: '社牛', mid: '相处融洽', low: '社恐' },
+            health: { high: '铁人', mid: '身体健康', low: '体弱' },
+            looks: { high: '校花/校草', mid: '五官端正', low: '路人' }
+        };
+        let level = val >= 80 ? 'high' : (val >= 60 ? 'mid' : 'low');
+        return descs[type][level];
+    }
+
+    function confirmRoll() { document.getElementById('roll-modal').style.display = 'none'; document.getElementById('admission-modal').style.display = 'flex'; }
+    function startGame() { document.getElementById('admission-modal').style.display = 'none'; player.money = player.family.allowance * 2; initUI(); }
+
+    function initUI() {
+      document.getElementById('major-badge').textContent = player.majorName;
+      const famEl = document.getElementById('disp-family');
+      famEl.textContent = player.family.name;
+      famEl.className = `innate-stat-value family-badge family-${player.family.type === 'rich' ? 'rich' : (player.family.type === 'poor' ? 'poor' : 'norm')}`;
+      if(player.family.type === 'rich') famEl.style.backgroundColor = 'var(--rare-color)';
+      updateInnateUI();
+      updateTime(); updateStats(); updateActions(); updateSkills(); updatePhaseIndicator();
+      addLogEntry(`开启大学生活！你的专业是【${player.majorName}】，家境【${player.family.name}】。`, "positive");
+    }
+
+    function updateInnateUI() {
+        document.getElementById('disp-innate-study').textContent = getGrade(player.innate.study);
+        document.getElementById('disp-innate-social').textContent = getGrade(player.innate.social);
+        document.getElementById('disp-innate-health').textContent = getGrade(player.innate.health);
+        document.getElementById('disp-innate-looks').textContent = getGrade(player.innate.looks);
+    }
+
+    function updateTime() { document.getElementById("time").textContent = `第${player.year}年 · ${player.month}月`; }
+
+    function updatePhaseIndicator() {
+      const pMajor = document.getElementById('phase-major');
+      const pMinor = document.getElementById('phase-minor');
+      const pDone = document.getElementById('phase-done');
+      pMajor.className = 'phase-step'; pMinor.className = 'phase-step'; pDone.className = 'phase-step';
+      if (player.phase === 'major') pMajor.classList.add('active');
+      else if (player.phase === 'minor') { pMajor.classList.add('completed'); pMinor.classList.add('active'); }
+      else { pMajor.classList.add('completed'); pMinor.classList.add('completed'); pDone.classList.add('active'); document.getElementById('next-month').classList.add('highlight'); }
+      if(player.phase !== 'done') document.getElementById('next-month').classList.remove('highlight');
+    }
+
+    function updateStats() {
+      const statsGrid = document.getElementById("stats");
+      // 健康颜色逻辑
+      let healthColor = '#d9534f'; // red default
+      if(player.health >= 80) healthColor = '#5cb85c'; // green
+      else if(player.health >= 70) healthColor = '#f0ad4e'; // yellow-ish
+      else if(player.health >= 60) healthColor = '#fd7e14'; // orange
+      
+      let stats = [
+        { id: 'credits', name: '学分', value: `${player.credits}/${player.targetCredits}`, icon: 'fas fa-graduation-cap', color: '#6f42c1', max: player.targetCredits, current: player.credits },
+        { id: 'gpa', name: 'GPA', value: player.gpa.toFixed(2), icon: 'fas fa-star', color: '#4a6fa5', max: 5.0, current: player.gpa },
+        { id: 'skill', name: '技能', value: player.skill, icon: 'fas fa-cogs', color: '#f0ad4e', max: 100, current: player.skill },
+        { id: 'social', name: '社交', value: player.social, icon: 'fas fa-handshake', color: '#5cb85c', max: 100, current: player.social },
+        { id: 'money', name: '金钱', value: `¥${Math.floor(player.money)}`, icon: 'fas fa-money-bill-wave', color: '#2ecc71', max: 20000, current: player.money },
+        { id: 'energy', name: '精力', value: player.energy, icon: 'fas fa-bolt', color: '#ff9e43', max: 100, current: player.energy },
+        { id: 'health', name: '健康', value: player.health, icon: 'fas fa-heart', color: healthColor, max: 100, current: player.health }
+      ];
+      if (player.year === 4) {
+        stats.unshift({ id: 'thesis', name: '论文进度', value: `${Math.floor(player.thesis)}%`, icon: 'fas fa-scroll', color: '#d63384', max: 100, current: player.thesis });
+      }
+      statsGrid.innerHTML = stats.map(stat => `
+        <div class="stat-item">
+          <div class="stat-header"><div class="stat-name"><i class="${stat.icon}"></i> ${stat.name}</div><div class="stat-value" style="color:${stat.id==='health'?healthColor:'var(--primary-color)'}">${stat.value}</div></div>
+          <div class="stat-progress"><div class="stat-progress-bar" style="width: ${Math.min((stat.current/stat.max)*100, 100)}%; background: ${stat.color};"></div></div>
+        </div>
+      `).join('');
+    }
+
+    function updateActions() {
+      const actionsGrid = document.querySelector(".actions-grid");
+      const monthTitle = document.getElementById("action-month-type");
+      const isHoliday = [2, 7, 8].includes(player.month);
+      let currentActions = isHoliday ? holidayActions : actions.filter(action => action.condition());
+      monthTitle.textContent = isHoliday ? "假期安排" : "本月行动";
+      let multiplier = player.phase === 'minor' ? 0.5 : 1;
+      const isDone = player.phase === 'done';
+
+      actionsGrid.innerHTML = currentActions.map(action => {
+        let displayCost = Math.ceil(Math.abs(action.cost) * multiplier);
+        if (action.id === 'rest' || action.id === 'holiday_rest' || action.id === 'fitness') displayCost = "+" + Math.abs(displayCost);
+        let tagName = player.phase === 'major' ? '主要' : '次要';
+        let tagClass = player.phase === 'major' ? '' : 'minor';
+        return `
+        <button class="action-btn tooltip ${isDone ? 'disabled' : ''}" onclick="handleAction('${action.id}')">
+          ${!isDone ? `<span class="action-tag ${tagClass}">${tagName}</span>` : ''}
+          <i class="${action.icon}"></i>
+          <span>${action.name}</span>
+          <div class="action-cost">${(action.id === 'rest' || action.id === 'holiday_rest' || action.id === 'fitness') ? '恢复' : '消耗'}: ${displayCost}</div>
+          <span class="tooltip-text">${action.desc}</span>
+        </button>
+      `}).join('');
+      updatePhaseIndicator();
+    }
+
+    function updateSkills() {
+      const skillsContainer = document.getElementById("skills");
+      if (skills.length === 0) { skillsContainer.innerHTML = '<p style="grid-column: span 2; text-align: center; color: #6c757d;">尚未解锁任何技能</p>'; return; }
+      skillsContainer.innerHTML = skills.map(skill => `
+        <div class="skill-item ${player.unlockedSkills.includes(skill.id) ? 'unlocked' : ''} tooltip">
+          <div class="skill-icon"><i class="${skill.icon}"></i></div><div class="skill-name">${skill.name}</div><div class="skill-desc">${skill.description}</div>
+          ${!player.unlockedSkills.includes(skill.id) ? `<span class="tooltip-text">需要: ${Object.entries(skill.requirement).map(([key, val]) => `${key}: ${val}`).join(', ')}</span>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function addLogEntry(text, type = "normal") {
+      const logContainer = document.getElementById("log");
+      const logEntry = document.createElement("div");
+      logEntry.className = `log-entry ${type}`;
+      logEntry.innerHTML = `<div class="log-time"><i class="far fa-clock"></i> ${player.year}年${player.month}月</div><div class="log-content">${text}</div>`;
+      logContainer.prepend(logEntry);
+      if (logContainer.children.length > 15) logContainer.removeChild(logContainer.lastChild);
+    }
+
+    function showAchievement(achievement) {
+      const toast = document.getElementById("achievement-toast");
+      document.getElementById("achievement-title").textContent = achievement.name;
+      document.getElementById("achievement-desc").textContent = achievement.description;
+      toast.style.display = "flex";
+      setTimeout(() => { toast.style.display = "none"; }, 3000);
+      player.achievements.push(achievement.id);
+    }
+    function checkAchievements() { achievementList.forEach(a => { if (!player.achievements.includes(a.id) && a.condition()) showAchievement(a); }); }
+
+    function checkSkills() {
+      let newSkillUnlocked = false;
+      skills.forEach(skill => {
+        if (!player.unlockedSkills.includes(skill.id)) {
+          let unlocked = true;
+          for (const [key, value] of Object.entries(skill.requirement)) { if (player[key] < value) { unlocked = false; break; } }
+          if (unlocked) { player.unlockedSkills.push(skill.id); addLogEntry(`🎓 解锁新技能：${skill.name}`, "positive"); newSkillUnlocked = true; }
+        }
+      });
+      if (newSkillUnlocked) updateSkills();
+    }
+
+    function getSkillBonus(type) {
+      let bonus = 1;
+      if (type === 'study' && player.unlockedSkills.includes('efficient-study')) bonus *= 0.8;
+      if (type === 'social' && player.unlockedSkills.includes('networking')) bonus *= 1.3;
+      if (type === 'work' && player.unlockedSkills.includes('financial-sense')) bonus *= 1.25;
+      if (type === 'skill' && player.unlockedSkills.includes('coding')) bonus *= 1.5;
+      return bonus;
+    }
+    
+    function getInnateBonus(type) {
+        const val = player.innate[type];
+        return 1 + (val - 50) * 0.005;
+    }
+
+    // 动态提升天赋
+    function improveInnate(type, amount) {
+        let oldGrade = getGrade(player.innate[type]);
+        player.innate[type] = Math.min(100, player.innate[type] + amount);
+        let newGrade = getGrade(player.innate[type]);
+        
+        updateInnateUI();
+        
+        if (newGrade !== oldGrade && player.innate[type] > 50) { // 只有升级才提示
+            // 简单的等级比较逻辑：S > A > B > C > D
+            const grades = ['D', 'C', 'B', 'A', 'S'];
+            if(grades.indexOf(newGrade) > grades.indexOf(oldGrade)) {
+                let msgMap = {
+                    'study': '你感觉由于长期的努力，自己变得更聪明了！',
+                    'social': '你现在在人群中游刃有余，社交魅力提升！',
+                    'health': '你的身体变得前所未有的强壮！'
+                };
+                showMessageModal(`🎉 天赋提升！`, `${msgMap[type] || '天赋能力提升！'}<br><br><b>${type === 'study'?'学习':type==='social'?'社交':'健康'}天赋：${oldGrade} ➔ ${newGrade}</b><br>🤩 恭喜你！`);
+            }
+        }
+    }
+
+    function hasEnergy(cost) {
+      if (player.energy < cost) { showMessageModal("精力不足", "请选择休息或进入下个月。"); return false; }
+      return true;
+    }
+
+    function checkHealth() {
+      // 强制住院判定
+      if (player.health < 60) {
+        showMessageModal("🚑 紧急住院", "你的健康状况已亮红灯（<60）！<br>无论是平时还是假期，你都被强制送往医院治疗。<br><br><b>花费：¥3000</b><br><b>状态恢复至：70 (不健康)</b>");
+        player.money -= 3000;
+        player.health = 70;
+        player.energy = 50; // 住院也很累
+        updateStats();
+        return true; // 表示触发了中断性事件
+      }
+      return false;
+    }
+
+    // 计算健康倍率
+    function getHealthMultiplier() {
+        if(player.health >= 80) return { good: 1.0, bad: 1.0 };
+        if(player.health >= 70) return { good: 0.8, bad: 1.2 }; // 亚健康
+        return { good: 0.6, bad: 1.5 }; // 不健康 (<70)
+    }
+
+    function handleAction(actionId) {
+        if (player.phase === 'done') return;
+        if (checkHealth()) return; // 如果住院了，可能无法行动，这里简化为检查后继续但状态已重置
+
+        let phaseMult = player.phase === 'major' ? 1.0 : 0.5;
+        let healthMods = getHealthMultiplier();
+        let studyBonus = getInnateBonus('study');
+        let socialBonus = getInnateBonus('social');
+
+        // 应用健康倍率到收益(good)
+        let finalGoodMult = phaseMult * healthMods.good;
+        // 负面消耗在各自函数里手动乘 bad mult
+
+        // 更新懈怠计数器
+        if(actionId === 'study' || actionId === 'gpa' || actionId === 'holiday_preview') player.idle.study = 0;
+        if(actionId === 'social' || actionId === 'holiday_play') player.idle.social = 0;
+
+        // 执行
+        if (['study', 'gpa', 'thesis', 'intern', 'social', 'fitness', 'rest'].includes(actionId)) {
+            switch(actionId) {
+                case 'study': studyAction(phaseMult, finalGoodMult, healthMods.bad, studyBonus); break;
+                case 'gpa': gpaAction(phaseMult, finalGoodMult, healthMods.bad, studyBonus); break;
+                case 'thesis': thesisAction(phaseMult, finalGoodMult, healthMods.bad, studyBonus); break;
+                case 'intern': internAction(phaseMult, finalGoodMult, healthMods.bad); break;
+                case 'social': socialAction(phaseMult, finalGoodMult, healthMods.bad, socialBonus); break;
+                case 'fitness': fitnessAction(phaseMult, finalGoodMult); break;
+                case 'rest': restAction(phaseMult); break; // 休息不受健康倍率惩罚，或者是正面效果
+            }
+        } else {
+            handleHolidayAction(actionId, phaseMult, finalGoodMult, healthMods.bad, studyBonus, socialBonus);
+        }
+
+        if (player.phase === 'major') player.phase = 'minor';
+        else if (player.phase === 'minor') player.phase = 'done';
+        
+        checkHealth(); // 行动后再次检查
+        updateActions();
+    }
+
+    function handleHolidayAction(id, pMult, gMult, bMult, sBonus, socBonus) {
+        let cost = 0;
+        switch(id) {
+            case 'holiday_intern':
+                cost = Math.ceil(30 * pMult);
+                if (!hasEnergy(cost)) return;
+                player.energy -= cost;
+                player.skill += Math.ceil(8 * gMult);
+                player.money += Math.ceil(300 * gMult);
+                player.health -= Math.ceil(5 * pMult * bMult);
+                addLogEntry(`💻 [${player.phase==='major'?'主':'副'}] 假期实习：技能大幅提升`);
+                break;
+            case 'holiday_preview':
+                cost = Math.ceil(20 * pMult);
+                if (!hasEnergy(cost)) return;
+                player.energy -= cost;
+                player.gpa += 0.1 * gMult * sBonus;
+                player.health -= Math.ceil(3 * pMult * bMult);
+                improveInnate('study', 1);
+                addLogEntry(`📖 [${player.phase==='major'?'主':'副'}] 预习下学期内容，GPA潜力提升`);
+                break;
+            case 'holiday_practice':
+                cost = Math.ceil(20 * pMult);
+                if (!hasEnergy(cost)) return;
+                player.energy -= cost;
+                player.social += Math.ceil(4 * gMult * socBonus);
+                player.skill += Math.ceil(3 * gMult);
+                player.health -= Math.ceil(4 * pMult * bMult);
+                improveInnate('social', 1);
+                addLogEntry(`🚩 [${player.phase==='major'?'主':'副'}] 社会实践：提升综合素质`);
+                break;
+            case 'holiday_rest':
+                let healthBonus = getInnateBonus('health');
+                player.energy += Math.ceil(50 * pMult); // 休息不受健康惩罚
+                player.health += Math.ceil(30 * pMult * healthBonus);
+                if(player.energy > 120) player.energy = 120;
+                if(player.health > 100) player.health = 100;
+                addLogEntry(`🏖️ [${player.phase==='major'?'主':'副'}] 假期好好休息，状态回满`);
+                break;
+            case 'holiday_play':
+                cost = Math.ceil(10 * pMult);
+                if (!hasEnergy(cost)) return;
+                player.energy -= cost;
+                player.social += Math.ceil(10 * gMult * socBonus);
+                player.health += Math.ceil(2 * pMult); // 玩乐轻微恢复健康? 或者消耗少
+                improveInnate('social', 1);
+                addLogEntry(`✈️ [${player.phase==='major'?'主':'副'}] 和同学去玩，友谊长存`);
+                break;
+            case 'holiday_tutor':
+                cost = Math.ceil(25 * pMult);
+                if (!hasEnergy(cost)) return;
+                player.energy -= cost;
+                player.money += Math.ceil(1200 * gMult); 
+                player.health -= Math.ceil(5 * pMult * bMult);
+                addLogEntry(`🧑‍🏫 [${player.phase==='major'?'主':'副'}] 家教兼职，获得丰厚报酬`);
+                break;
+        }
+        updateStats(); checkAchievements(); checkSkills();
+    }
+
+    function studyAction(pMult, gMult, bMult, innateBonus) {
+      const cost = Math.ceil(15 * getSkillBonus('study') * pMult);
+      if (!hasEnergy(cost)) return;
+      player.energy -= cost;
+      
+      player.gpa += 0.05 * gMult * innateBonus;
+      player.health -= Math.ceil(5 * pMult * bMult); // 学习伤身: 5
+      improveInnate('study', Math.random() < 0.3 ? 1 : 0); // 30%概率提升天赋
+
+      if (player.credits < player.targetCredits) {
+          // 加速学分获取：基础 10
+          let creditGain = Math.ceil(10 * gMult * innateBonus); 
+          if (player.gpa > 3.0) creditGain += Math.ceil(2 * gMult);
+          
+          if ((player.majorName === '理科试验班' || player.majorName === '工科试验班') && Math.random() > 0.8) {
+              creditGain = Math.floor(creditGain * 0.8);
+          }
+          player.credits += creditGain;
+          if (player.credits > player.targetCredits) player.credits = player.targetCredits;
+          addLogEntry(`📖 [${player.phase === 'major' ? '主' : '副'}] 上课获得 ${creditGain} 学分`);
+      } else { addLogEntry(`📖 进度过快，主要在复习。GPA上升`); }
+      
+      player.skill += Math.ceil(1 * getSkillBonus('skill') * gMult);
+      updateStats(); checkAchievements(); checkSkills();
+    }
+
+    function gpaAction(pMult, gMult, bMult, innateBonus) {
+      const cost = Math.ceil(25 * getSkillBonus('study') * pMult);
+      if (!hasEnergy(cost)) return;
+      player.energy -= cost;
+      let gain = 0.15 * gMult * innateBonus; 
+      player.gpa += gain;
+      player.health -= Math.ceil(15 * pMult * bMult); // 卷绩点非常伤身: 15
+      improveInnate('study', Math.random() < 0.5 ? 1 : 0);
+
+      addLogEntry(`📈 [${player.phase === 'major' ? '主' : '副'}] 疯狂刷绩点，GPA +${gain.toFixed(2)}`);
+      updateStats(); checkAchievements();
+    }
+
+    function thesisAction(pMult, gMult, bMult, innateBonus) {
+      const cost = Math.ceil(20 * pMult);
+      if (!hasEnergy(cost)) return;
+      player.energy -= cost;
+      let progress = (5 + (player.skill / 10)) * gMult * innateBonus; 
+      if (player.gpa > 3.5) progress += 2 * gMult;
+      if (player.majorName === '医学试验班' || player.majorName === '工科试验班') progress *= 0.8;
+      player.thesis = Math.min(100, player.thesis + progress);
+      player.health -= Math.ceil(10 * pMult * bMult); // 写论文伤身: 10
+      addLogEntry(`📝 [${player.phase === 'major' ? '主' : '副'}] 写论文，进度 +${progress.toFixed(1)}%`);
+      if (player.thesis >= 100) addLogEntry("✅ 毕业论文已完成！", "positive");
+      updateStats();
+    }
+
+    function internAction(pMult, gMult, bMult) {
+      const cost = Math.ceil(25 * pMult);
+      if (!hasEnergy(cost)) return;
+      player.energy -= cost;
+      player.skill += Math.ceil(5 * getSkillBonus('skill') * gMult);
+      player.money += Math.ceil(500 * gMult);
+      player.social += Math.ceil(2 * gMult);
+      player.health -= Math.ceil(8 * pMult * bMult); // 工作累: 8
+      addLogEntry(`💼 [${player.phase === 'major' ? '主' : '副'}] 实习兼职，技能提升`);
+      updateStats(); checkAchievements(); checkSkills();
+    }
+
+    function socialAction(pMult, gMult, bMult, innateBonus) {
+      const cost = Math.ceil(10 * pMult);
+      if (!hasEnergy(cost)) return;
+      player.energy -= cost;
+      player.social += Math.ceil(5 * getSkillBonus('social') * gMult * innateBonus); 
+      if(player.innate.looks > 80 && Math.random() > 0.5) player.social += Math.ceil(2 * gMult);
+      player.health -= Math.ceil(5 * pMult * bMult); // 社交耗神: 5
+      improveInnate('social', Math.random() < 0.4 ? 1 : 0);
+
+      addLogEntry(`🎉 [${player.phase === 'major' ? '主' : '副'}] 社交活动，拓展人脉`);
+      updateStats(); checkAchievements(); checkSkills();
+    }
+
+    function fitnessAction(pMult, gMult) {
+        // 健身恢复少量精力，大量提升健康
+        let energyGain = Math.ceil(15 * pMult); 
+        let healthGain = Math.ceil(15 * pMult * getInnateBonus('health')); // 健身: +15
+        
+        player.energy += energyGain;
+        player.health += healthGain;
+        
+        if (player.energy > 120) player.energy = 120;
+        if (player.health > 100) player.health = 100;
+        
+        improveInnate('health', Math.random() < 0.4 ? 1 : 0);
+
+        addLogEntry(`🏋️ [${player.phase === 'major' ? '主' : '副'}] 挥洒汗水，身体状态大幅回升`);
+        updateStats();
+    }
+
+    function restAction(pMult) {
+      let healthBonus = getInnateBonus('health');
+      let energyGain = Math.ceil(40 * pMult);
+      let healthGain = Math.ceil(5 * pMult * healthBonus); // 休息只加少量健康
+      player.energy += energyGain;
+      player.health += healthGain;
+      if (player.energy > 120) player.energy = 120;
+      if (player.health > 100) player.health = 100;
+      addLogEntry(`😴 [${player.phase === 'major' ? '主' : '副'}] 充分睡眠恢复精力`);
+      updateStats();
+    }
+
+    function nextMonth() {
+      if (checkHealth()) return; // 如果已经住院，下个月开始时可能还需要恢复，这里简化逻辑
+
+      player.month++;
+      
+      // 消费逻辑
+      let allowance = player.family.allowance;
+      let ratio = player.family.type === 'poor' ? 1.0 : 0.8;
+      let cost = Math.floor(allowance * ratio);
+      let netIncome = allowance - cost;
+      player.money += netIncome;
+      
+      let consumeDesc = "";
+      switch(player.family.type) {
+          case 'rich': consumeDesc = "挥金如土，豪掷"; break;
+          case 'wealthy': consumeDesc = "生活富足，花费"; break;
+          case 'well-off': consumeDesc = "小康生活，开销"; break;
+          case 'ordinary': consumeDesc = "精打细算，花费"; break;
+          case 'poor': consumeDesc = "勉强维持，耗尽"; break;
+      }
+      
+      addLogEntry(`💰 ${consumeDesc} ¥${cost}，净入 ¥${netIncome}`, "positive");
+      
+      if (player.month === 12 && player.family.type === 'poor') {
+          player.money += 5000;
+          addLogEntry("💖 收到国家助学金 ¥5000", "positive");
+      }
+
+      // 懈怠机制
+      player.idle.study++;
+      player.idle.social++;
+      if(player.idle.study > 3) {
+          player.innate.study = Math.max(0, player.innate.study - 1);
+          addLogEntry("📉 长期不学习，学习天赋略微下降", "negative");
+      }
+      if(player.idle.social > 3) {
+          player.innate.social = Math.max(0, player.innate.social - 1);
+          addLogEntry("📉 长期不社交，变得有些社恐了", "negative");
+      }
+      updateInnateUI();
+
+      player.energy -= 8;
+      player.phase = 'major';
+      
+      if (Math.random() < 0.3) {
+        const event = randomEvents[Math.floor(Math.random() * randomEvents.length)];
+        const effectText = event.effect();
+        addLogEntry(event.message, event.type);
+      }
+      
+      if (player.innate.looks > 85 && Math.random() < 0.05) {
+          player.money += 500;
+          addLogEntry("💖 颜值变现，收到礼物（金钱+500）", "positive");
+      }
+
+      player.energy += 5;
+      const maxEnergy = player.unlockedSkills.includes('time-management') || player.majorName === '人文试验班' ? 120 : 100;
+      if (player.energy > maxEnergy) player.energy = maxEnergy;
+      
+      if (player.month > 12) {
+        player.month = 1;
+        player.year++;
+        
+        let summary = `🎓 第${player.year-1}学年总结：成绩${player.gpa>3.5?'优异':'良好'}`;
+        addLogEntry(summary, "event");
+        addLogEntry(`📅 进入第 ${player.year} 年`, "event");
+        
+        if (player.gpa > 3.5) {
+          addLogEntry("🏅 获得奖学金 ¥1000！", "positive");
+          player.money += 1000;
+        }
+      }
+      
+      if (player.year > 4) { showEnding(); return; }
+      
+      checkHealth();
+      updateTime();
+      updateStats();
+      updateActions(); 
+      checkAchievements();
+      checkSkills();
+    }
+
+    function showEnding() {
+      let score = (player.gpa * 20) + (player.skill * 2) + 
+                  (player.social * 1.5) + (player.money / 100) + (player.credits / 2);
+      
+      let result = "";
+      let resultDesc = "";
+      
+      const creditsEnough = player.credits >= player.targetCredits;
+      const thesisDone = player.thesis >= 100;
+
+      if (!creditsEnough || !thesisDone) {
+        result = "😭 延迟毕业";
+        resultDesc = `未能完成学业目标 (学分:${player.credits.toFixed(0)}/${player.targetCredits})`;
+        score *= 0.5;
+      } else {
+        if (player.gpa >= 4.5 && player.skill >= 90) { // 提高难度
+            result = "🎖️ 竺可桢学院荣誉毕业生"; resultDesc = `浙大之光，全校楷模！`;
+        } else if (player.gpa >= 4.2) {
+            result = "🎓 保送研究生"; resultDesc = "成绩优异，获得直博资格。";
+        } else if (player.money >= 50000) { 
+            result = "👑 继承家业"; resultDesc = "回家继承千万家产。";
+        } else if (player.skill >= 80 && player.social >= 60) {
+            result = "🚀 创业新星"; resultDesc = "开启了创业之路。";
+        } else {
+            result = "🎓 顺利毕业"; resultDesc = `顺利获得学位。`;
+        }
+      }
+      
+      document.getElementById("ending-result").innerHTML = `<div>${result}</div><div style="font-size: 16px; margin-top: 10px; color: #6c757d;">${resultDesc}</div>`;
+      document.getElementById("ending-stats").innerHTML = `
+        <div class="ending-stat"><div class="ending-stat-value">${player.gpa.toFixed(2)}</div><div class="ending-stat-label">GPA</div></div>
+        <div class="ending-stat"><div class="ending-stat-value">${player.credits.toFixed(0)}</div><div class="ending-stat-label">学分</div></div>
+        <div class="ending-stat"><div class="ending-stat-value">${player.social.toFixed(0)}</div><div class="ending-stat-label">社交</div></div>
+        <div class="ending-stat"><div class="ending-stat-value">¥${Math.floor(player.money)}</div><div class="ending-stat-label">金钱</div></div>
+        <div class="ending-stat" style="grid-column: span 2;"><div class="ending-stat-value">${Math.round(score)}</div><div class="ending-stat-label">总评分</div></div>
+      `;
+      document.getElementById("ending-modal").style.display = "flex";
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+      document.getElementById("next-month").addEventListener("click", nextMonth);
+      document.addEventListener('keydown', function(e) {
+        if(document.getElementById('start-modal').style.display !== 'none') return;
+        if(document.getElementById('roll-modal').style.display !== 'none') return;
+        if(document.getElementById('admission-modal').style.display !== 'none') return;
+        if(e.key === ' ' || e.key === 'Enter') { e.preventDefault(); nextMonth(); }
+      });
+    });
+  </script>
+</body>
+</html>
